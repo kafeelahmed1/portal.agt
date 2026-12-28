@@ -5,7 +5,7 @@ import { useSettings } from "@/lib/queries";
 import { getDocument } from "@/lib/store";
 import { blankDocument } from "@/lib/defaults";
 import { deriveDocument } from "@/lib/derive";
-import { nextCloudNumber } from "@/lib/cloud-documents";
+import { nextLocalDocumentNumber } from "@/lib/store";
 import { DOC_LABEL, typeFromSlug } from "@/lib/types";
 
 export const Route = createFileRoute("/create/$type")({
@@ -40,7 +40,7 @@ function CreatePage() {
   const { data: settings } = useSettings();
   const source = useQuery({ queryKey: ["document", from], queryFn: () => (from ? getDocument(from) : null), enabled: !!from });
 
-  const next = useQuery({ queryKey: ["next-cloud-number", type], queryFn: () => type && type !== "quotation" ? nextCloudNumber(type) : null, enabled: !!type && type !== "quotation" });
+  const next = useQuery({ queryKey: ["next-local-number", type], queryFn: () => type ? nextLocalDocumentNumber(type) : null, enabled: !!type });
   if (!type) return <div>Document type not found.</div>;
   if (!settings || next.isLoading || (from && source.isLoading)) return <div className="p-6 text-sm text-muted-foreground">Loading…</div>;
   if (from && !source.data)
@@ -51,6 +51,6 @@ function CreatePage() {
     );
 
   const initial = from && source.data ? deriveDocument(source.data, type, settings) : blankDocument(type, settings);
-  if (type !== "quotation") initial.number = next.data ?? initial.number;
+  initial.number = next.data ?? initial.number;
   return <DocumentEditor key={`${type}-${from ?? "new"}`} initial={initial} settings={settings} isNew autoNumber={initial.number} />;
 }

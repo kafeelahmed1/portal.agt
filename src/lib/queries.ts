@@ -22,7 +22,7 @@ export function useSaveDocument() {
       qc.invalidateQueries({ queryKey: qk.documents });
       qc.invalidateQueries({ queryKey: ["cloud-history"] });
       qc.invalidateQueries({ queryKey: ["document"] });
-      qc.invalidateQueries({ queryKey: ["next-cloud-number"] });
+      qc.invalidateQueries({ queryKey: ["next-local-number"] });
     },
   });
 }
@@ -34,7 +34,7 @@ export function useDeleteDocument() {
       qc.invalidateQueries({ queryKey: qk.documents });
       qc.invalidateQueries({ queryKey: ["cloud-history"] });
       qc.invalidateQueries({ queryKey: ["document"] });
-      qc.invalidateQueries({ queryKey: ["next-cloud-number"] });
+      qc.invalidateQueries({ queryKey: ["next-local-number"] });
     },
   });
 }

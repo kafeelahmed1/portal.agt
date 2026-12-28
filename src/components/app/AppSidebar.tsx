@@ -1,6 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { FileText, Truck, Receipt, LayoutDashboard, FolderOpen, Users, Settings, ShieldCheck } from "lucide-react";
-import { useAccount } from "./AccountControls";
+import { FileText, Truck, Receipt, LayoutDashboard, FolderOpen, Users, Settings } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -35,7 +34,6 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
   const close = () => setOpenMobile(false);
-  const { access } = useAccount();
 
   return (
     <Sidebar collapsible="icon">
@@ -90,16 +88,6 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
-              {access?.isOwner && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={path === "/ain-control-access"} tooltip="Owner panel">
-                    <Link to="/ain-control-access" onClick={close}>
-                      <ShieldCheck className="h-4 w-4" />
-                      <span>Owner panel</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -107,7 +95,7 @@ export function AppSidebar() {
       {!collapsed && (
         <SidebarFooter className="border-t border-sidebar-border">
           <p className="px-2 py-1 text-[11px] leading-snug text-sidebar-foreground/60">
-            Invoices, delivery notes & Profit & Loss: shared with the team. Quotations, customers & settings: this computer.
+            Documents and financial records are stored locally on this computer.
           </p>
         </SidebarFooter>
       )}

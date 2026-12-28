@@ -1,6 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { hostingerMailboxForDocument } from './email-compose';
 import { buildHostingerMessage } from './hostinger-email';
 
@@ -66,10 +65,7 @@ async function availableMailboxes(): Promise<Mailbox[]> {
 }
 
 export const listHostingerMailboxes = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<HostingerResult> => {
-    const { data: approved, error: accessError } = await context.supabase.rpc('is_approved_member', { _user_id: context.userId });
-    if (accessError || approved !== true) return { ok: false, error: 'Only approved members can use company email.' };
+  .handler(async (): Promise<HostingerResult> => {
     try {
       const mailboxes = await availableMailboxes();
       return { ok: true, mailboxes: mailboxes.map(mailbox => mailbox.address.toLowerCase()) };
@@ -79,11 +75,8 @@ export const listHostingerMailboxes = createServerFn({ method: 'GET' })
   });
 
 export const sendHostingerEmail = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => SendInput.parse(input))
-  .handler(async ({ data, context }): Promise<SendResult> => {
-    const { data: approved, error: accessError } = await context.supabase.rpc('is_approved_member', { _user_id: context.userId });
-    if (accessError || approved !== true) return { ok: false, error: 'Only approved members can send company email.' };
+  .handler(async ({ data }): Promise<SendResult> => {
     try {
       const expectedAddress = hostingerMailboxForDocument(data.documentType);
       const mailbox = (await availableMailboxes()).find(item => item.address.toLowerCase() === expectedAddress);

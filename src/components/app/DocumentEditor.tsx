@@ -35,7 +35,6 @@ import { useCustomers, useDocuments, useSaveCustomer, useSaveDocument, useSaveSe
 import { downloadBytes, downloadDocumentPdf, pdfFileName } from "@/lib/pdf";
 import { cn } from "@/lib/utils";
 import { validateDocument } from "@/lib/document-validation";
-import { useAccount } from "./AccountControls";
 
 interface Props {
   initial: DocumentRecord;
@@ -52,7 +51,6 @@ export function DocumentEditor({ initial, settings, isNew, autoNumber }: Props) 
   const [tab, setTab] = useState<"form" | "preview">("form");
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
-  const account = useAccount();
   const { data: customers = [] } = useCustomers();
   const { data: documents = [] } = useDocuments();
   const saveDoc = useSaveDocument();
@@ -84,7 +82,6 @@ export function DocumentEditor({ initial, settings, isNew, autoNumber }: Props) 
 
   async function persist(status: DocStatus): Promise<DocumentRecord | null> {
     if (submitting.current) return null;
-    if (doc.type !== "quotation" && !account.user) { account.openSignIn(); toast.error("Sign in to save invoices and delivery notes."); return null; }
     const validation = validateDocument(doc);
     if (validation) { toast.error(validation); return null; }
     const number = doc.cloud_saved ? initial.number : doc.number.trim();
@@ -277,7 +274,7 @@ export function DocumentEditor({ initial, settings, isNew, autoNumber }: Props) 
       <Section title={`${DOC_LABEL[doc.type]} details`}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={`${DOC_LABEL[doc.type]} number *`} htmlFor="d-num" hint={isNew && autoNumber && doc.number === autoNumber ? "Auto-generated — you can change it" : undefined}>
-            <Input id="d-num" value={doc.number} disabled={doc.cloud_saved || (!isNew && doc.type !== "quotation")} onChange={(e) => setDoc(d => ({ ...d, number: e.target.value, automatic_number: false }))} className="font-mono" />
+            <Input id="d-num" value={doc.number} onChange={(e) => setDoc(d => ({ ...d, number: e.target.value, automatic_number: false }))} className="font-mono" />
             {isNew && doc.type !== "quotation" && <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={doc.automatic_number === true} onCheckedChange={v => set("automatic_number", v === true)} /> Automatic number on save</label>}
           </Field>
           <Field label={doc.type === "delivery_note" ? "Delivery date" : doc.type === "tax_invoice" ? "Invoice date" : "Quotation date"} htmlFor="d-date">

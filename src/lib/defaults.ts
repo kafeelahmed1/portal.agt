@@ -52,7 +52,6 @@ export function blankItem() {
 }
 
 export function nextNumber(settings: Settings, type: DocType, date = new Date()): string {
-  if (type !== "quotation") return type === "tax_invoice" ? "INV-AGT-00010" : "DN-AGT-00010";
   const rule = settings.numbering[type];
   return formatDocNumber(rule.format, rule.next, rule.pad, date);
 }

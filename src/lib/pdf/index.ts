@@ -3,8 +3,13 @@ import { DOC_LABEL } from "../types";
 import { loadPdfAssets } from "./assets";
 
 export async function buildPdf(doc: DocumentRecord, settings: Settings): Promise<Uint8Array> {
-  const [{ generateDocumentPdf }, assets] = await Promise.all([import("./generate"), loadPdfAssets()]);
-  return generateDocumentPdf(doc, settings, assets);
+  try {
+    const [{ generateDocumentPdf }, assets] = await Promise.all([import("./generate"), loadPdfAssets()]);
+    return generateDocumentPdf(doc, settings, assets);
+  } catch {
+    const { generateFallbackPdf } = await import("./generate");
+    return generateFallbackPdf(doc, settings);
+  }
 }
 
 export function pdfFileName(doc: DocumentRecord): string {

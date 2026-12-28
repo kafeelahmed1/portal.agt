@@ -1,6 +1,6 @@
 // Strict index checks are relaxed here: all array lookups use fixed, measured template tables.
 // @ts-nocheck
-import { PDFDocument, rgb, type PDFFont, type PDFPage, type PDFEmbeddedPage, type RGB } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFEmbeddedPage, type RGB } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import type { DocumentRecord, Settings } from "../types";
 import { amountInWords, computeTotals, formatDate, formatLongDate, formatMoney, formatQty, lineAmount } from "../calc";
@@ -759,8 +759,8 @@ export async function generateDocumentPdf(
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const [reg, bold] = await Promise.all([
-    pdf.embedFont(assets.regular, { subset: true }),
-    pdf.embedFont(assets.bold, { subset: true }),
+    assets.regular.length ? pdf.embedFont(assets.regular, { subset: true }) : pdf.embedFont(StandardFonts.Helvetica),
+    assets.bold.length ? pdf.embedFont(assets.bold, { subset: true }) : pdf.embedFont(StandardFonts.HelveticaBold),
   ]);
   const tpl = await PDFDocument.load(assets.template);
   const bgIndex = doc.type === "quotation" ? 0 : 1;
@@ -845,5 +845,77 @@ export async function generateDocumentPdf(
     text(p, s, right - 8 - pageWidth, 782.5, reg, 7, C.light);
   });
 
+  return pdf.save();
+}
+
+export async function generateFallbackPdf(
+  doc: DocumentRecord,
+  settings: Settings,
+): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const page = pdf.addPage([W, H]);
+  const nav = rgb(0.1216, 0.2392, 0.6);
+  const gold = rgb(0.9608, 0.7059, 0);
+  const titles: Record<Kind, string> = {
+    quotation: "Quotation",
+    delivery_note: "Delivery Note",
+    tax_invoice: "Tax Invoice",
+  };
+
+  page.drawRectangle({ x: 0, y: H - 90, width: W, height: 90, color: nav });
+  page.drawRectangle({ x: 0, y: H - 94, width: W, height: 4, color: gold });
+  page.drawText(settings.company_name || "AIN General Trading LLC", {
+    x: 36,
+    y: H - 52,
+    size: 19,
+    font: bold,
+    color: rgb(1, 1, 1),
+  });
+  page.drawText(titles[doc.type].toUpperCase(), {
+    x: 36,
+    y: H - 78,
+    size: 11,
+    font: bold,
+    color: gold,
+  });
+
+  let y = H - 130;
+  page.drawText(doc.number || "-", { x: 36, y, size: 16, font: bold, color: nav });
+  y -= 26;
+  page.drawText(`Date: ${formatDate(doc.date)}`, { x: 36, y, size: 10, font: regular });
+  y -= 18;
+  page.drawText(`Customer: ${doc.customer.company_name || "-"}`, { x: 36, y, size: 10, font: regular });
+  y -= 18;
+  page.drawText(`Customer TRN: ${doc.customer.trn || "-"}`, { x: 36, y, size: 10, font: regular });
+
+  y -= 28;
+  page.drawRectangle({ x: 36, y: y - 8, width: W - 72, height: 22, color: nav });
+  page.drawText("Description", { x: 44, y, size: 9, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("Qty", { x: 390, y, size: 9, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("Amount", { x: 470, y, size: 9, font: bold, color: rgb(1, 1, 1) });
+  y -= 24;
+
+  for (const item of doc.items) {
+    if (y < 100) break;
+    const description = clean(item.description).slice(0, 70);
+    page.drawText(description || "-", { x: 44, y, size: 9, font: regular });
+    page.drawText(formatQty(item.quantity), { x: 390, y, size: 9, font: regular });
+    page.drawText(formatMoney(lineAmount(item)), { x: 470, y, size: 9, font: regular });
+    y -= 20;
+  }
+
+  y -= 12;
+  page.drawText(`Subtotal: ${formatMoney(doc.totals.subtotal)}`, { x: 390, y, size: 10, font: regular });
+  y -= 18;
+  page.drawText(`VAT: ${formatMoney(doc.totals.vat)}`, { x: 390, y, size: 10, font: regular });
+  y -= 18;
+  page.drawText(`Total: ${formatMoney(doc.totals.total)}`, { x: 390, y, size: 12, font: bold, color: nav });
+
+  pdf.setTitle(`${titles[doc.type]} ${doc.number}`);
+  pdf.setAuthor(settings.company_name || "AIN General Trading LLC");
+  pdf.setCreator("AIN General Trading LLC");
+  pdf.setProducer("AIN General Trading LLC");
   return pdf.save();
 }

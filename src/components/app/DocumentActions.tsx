@@ -102,7 +102,7 @@ export function DocumentActions({ doc, compact = true }: { doc: DocumentRecord; 
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure you want to delete this document?</AlertDialogTitle>
-            <AlertDialogDescription>{doc.cloud_saved ? `${doc.number} will leave the active history. Its serial number remains permanently reserved.` : `Delete ${doc.number}? Local invoices and delivery notes must first be copied to Cloud to preserve their serial numbers.`}</AlertDialogDescription>
+            <AlertDialogDescription>{`Delete ${doc.number}? This removes the document from local storage.`}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

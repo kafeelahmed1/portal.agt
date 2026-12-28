@@ -1,23 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAccount } from "@/components/app/AccountControls";
 import type { ProfitLossRecordInput } from "./profit-loss";
 import {
   createProfitLossRecord,
   deleteProfitLossRecord,
   listProfitLossRecords,
   updateProfitLossRecord,
-} from "./profit-loss-cloud";
+} from "./profit-loss";
 
 export const profitLossQueryKey = ["profit-loss-records"] as const;
 
 export function useProfitLossRecords() {
-  const { user, access } = useAccount();
   return useQuery({
-    queryKey: [...profitLossQueryKey, user?.id],
-    queryFn: ({ signal }) => listProfitLossRecords(signal),
-    enabled: !!user && access?.status === "approved",
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
+    queryKey: profitLossQueryKey,
+    queryFn: () => listProfitLossRecords(),
   });
 }
 
