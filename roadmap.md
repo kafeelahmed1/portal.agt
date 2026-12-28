@@ -1,0 +1,33 @@
+# Roadmap
+- [ ] Redesign Template 2 with a distinct premium corporate layout for QT, DN and INV; preserve Template 1, original branding and business logic; verify PDFs and selector
+- [x] Add two selectable A4 document designs for QT, DN and INV; original corporate default and elegant minimalist; verified all three previews/downloads, desktop/mobile selector, multi-page PDFs and 30 regression tests
+- [x] Polish shared Profit & Loss graphs and circular chart; verified live shared records, desktop/mobile rendering without horizontal overflow, 17 regression tests and successful build
+- [x] Verify database-backed Profit & Loss saving and strengthen existing-record uploads for all approved members: 22 tests passed; signed-in save, fresh-browser read, dashboard and test-record removal verified
+- [ ] Import admin's historical Profit & Loss records — blocked: original browser records or backup needed; database has no active financial records
+- [x] Shared Profit & Loss: Cloud records for owner and approved members, preserve browser records, shared navigation, 22 passing tests and signed-in create/dashboard/edit/delete across fresh browsers
+- [x] Simplified Profit & Loss Analytics: replace Dashboard content, add /profitloss manual invoice-cost records, local persistence, filters, charts and CRUD from the latest uploaded brief
+- [x] Profit & Loss Analytics: verify 5% VAT, weighted margins, month/All Time filters, CRUD persistence, responsive UI and existing document regressions
+- [x] Financial scope: user replaced the earlier orders/GRN/payments/Excel lifecycle plan with the standalone manual Profit & Loss tracker; no GRN requirement for these records
+- [ ] Direct Hostinger sending: approved members send the exact current PDF with CC/BCC and embedded-logo signature from sales/finance; real delivery test awaits recipient
+- [x] Email compose: multiple CC/BCC and branded company signature in provider selection, webmail fields and unsent EML attachment export; verified all three document types
+- [ ] Automatic Gmail draft attachment and real Gmail verification — blocked: Gmail OAuth client setup was declined
+- [ ] Hostinger automatic webmail draft attachment — blocked: official Mail API has no draft creation operation; manual PDF alternative supplied
+- [x] Login-free serial/date history; private customer/contact data and writes remain protected
+- [x] Cloud invoice/DN storage with protected access, atomic serial registry, and safe local migration
+- [x] Dashboard history, search, filters, edit, and confirmed deletion
+- [x] Verify signed-in save/refresh/edit/delete, concurrent numbering, manual numbers, migration, search, JSON import, and calculations
+- [x] Restore original letterhead PDF/logo/fonts to this project; verify quotation, invoice and delivery-note previews and downloads
+- [x] PDF engine reproducing Quotation / Delivery Note / Tax Invoice templates (letterhead, signature, multi-page)
+- [x] Dashboard, document editor with live preview, document list, customers, settings
+- [x] No login, no server: store all data in the browser (IndexedDB) + backup/restore
+- [x] AI JSON Import: "Import Data" on quotation / delivery note / tax invoice screens (copy template, paste ChatGPT JSON, fill form)
+- [x] Import Data from Image (Gemini PO extraction) + Use Existing PO Data / PO History, saved in browser storage, reused across all three documents
+- [x] Remove the signer's name and title from the signature block (keep signature, company line and stamp)
+- [x] Polish the app screens (dashboard, forms, lists, settings) in the navy and gold style
+- [x] Subtle styling for the PDF documents, keeping the original letterhead
+- [x] Tax invoice PDF: show confirmed company TRN with supplier details (supersedes earlier removal request)
+- [x] Multi-page PDFs: letterhead header only on page 1; later pages without header
+- [x] Member sign-in at /login with owner approval (pending / approved / rejected / revoked)
+- [x] Hidden owner page /ain-control-access: approve, reject, revoke members (owner: mrkafeelahmedswati@gmail.com)
+- [x] Approved members share all invoices and delivery notes; access enforced in the database
+- [ ] Sign-in test run for owner, pending and approved member (not yet checked)
